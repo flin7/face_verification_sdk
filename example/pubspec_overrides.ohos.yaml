@@ -1,0 +1,26 @@
+dependency_overrides:
+  camera:
+    git:
+      url: https://gitcode.com/CPF-Flutter/flutter_packages.git
+      ref: 49633162d3be48b4bc991bb43973454a99aa2ef3
+      path: packages/camera/camera
+  camera_ohos:
+    git:
+      url: https://gitcode.com/CPF-Flutter/flutter_packages.git
+      ref: 49633162d3be48b4bc991bb43973454a99aa2ef3
+      path: packages/camera/camera_ohos
+  image_picker:
+    git:
+      url: https://gitcode.com/CPF-Flutter/flutter_packages.git
+      ref: 1a027ce4c1739b26356fe30556c027bfad47aa94
+      path: packages/image_picker/image_picker
+  image_picker_ohos:
+    git:
+      url: https://gitcode.com/CPF-Flutter/flutter_packages.git
+      ref: 1a027ce4c1739b26356fe30556c027bfad47aa94
+      path: packages/image_picker/image_picker_ohos
+  pigeon:
+    git:
+      url: https://gitcode.com/CPF-Flutter/flutter_packages.git
+      ref: 1ed84d62f96bc5fc8ca1813f8977c6cc7c9
+      path: packages/pigeon

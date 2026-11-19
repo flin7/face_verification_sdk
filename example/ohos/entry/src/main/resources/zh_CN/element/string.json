@@ -1,0 +1,20 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "\u6a21\u5757\u63cf\u8ff0"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "face_verification_example"
+    },
+    {
+      "name": "face_camera_reason",
+      "value": "Use the front camera for local face verification."
+    }
+  ]
+}

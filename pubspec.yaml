@@ -1,0 +1,29 @@
+name: face_verification_sdk
+description: Offline 1 to 1 face verification, RGB presentation attack detection and eye state detection.
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: '>=3.9.0 <4.0.0'
+  flutter: '>=3.35.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  camera: '>=0.11.3 <0.13.0'
+  crypto: ^3.0.6
+  ffi: ^2.1.4
+  image: ^4.5.4
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+flutter:
+  assets:
+    - assets/models/
+  plugin:
+    platforms:
+      android:
+        ffiPlugin: true
+      ios:
+        pluginClass: FaceVerificationSdkPlugin
+        ffiPlugin: true
+      ohos:
+        ffiPlugin: true

@@ -1,0 +1,44 @@
+# Flutter and pub
+/pubspec.lock
+pubspec_overrides.yaml
+.dart_tool/
+.flutter-plugins*
+.pub-cache/
+.pub/
+build/
+coverage/
+
+# Android and native build caches
+.gradle/
+.cxx/
+.externalNativeBuild/
+local.properties
+
+# HarmonyOS SDK and example
+.hvigor/
+oh_modules/
+/ohos/oh-package-lock.json5
+
+# Local editor files and Python tooling
+.idea/
+*.iml
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+
+# Local signing material and compiled app packages
+key.properties
+*.jks
+*.keystore
+*.p8
+*.p12
+*.pfx
+*.mobileprovision
+*.provisionprofile
+*.apk
+*.aab
+*.ipa
+*.hap
+*.har
+*.hsp

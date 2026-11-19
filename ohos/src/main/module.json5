@@ -1,0 +1,7 @@
+{
+  "module": {
+    "name": "face_verification_sdk",
+    "type": "har",
+    "deviceTypes": ["default", "tablet"]
+  }
+}

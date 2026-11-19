@@ -1,0 +1,20 @@
+name: face_verification_example
+description: Face verification SDK example.
+publish_to: none
+version: 0.1.0+1
+environment:
+  sdk: '>=3.9.0 <4.0.0'
+  flutter: '>=3.35.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  camera: 0.11.3
+  face_verification_sdk:
+    path: ..
+  image_picker: 1.2.1
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  uses-material-design: true

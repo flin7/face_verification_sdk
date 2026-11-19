@@ -1,0 +1,62 @@
+7767517
+60 60
+Input in0 0 1 input
+BinaryOp sub_0 1 1 input 1 0=1 1=1 2=127.5
+BinaryOp mul_1 1 1 1 2 0=2 1=1 2=0.0078125
+Convolution conv_1 1 1 2 3 0=32 1=3 11=3 12=1 13=1 14=1 2=1 3=1 4=1 5=1 6=864
+PReLU prelu_16 1 1 3 4 0=32
+ConvolutionDepthWise convdw_44 1 1 4 5 0=32 1=3 11=3 12=1 13=1 14=1 2=1 3=1 4=1 5=1 6=288 7=32
+PReLU prelu_17 1 1 5 6 0=32
+Convolution conv_2 1 1 6 7 0=64 1=1 11=1 12=1 13=1 14=0 2=1 3=1 4=0 5=1 6=2048
+PReLU prelu_18 1 1 7 8 0=64
+ConvolutionDepthWise convdw_45 1 1 8 9 0=64 1=3 11=3 12=1 13=2 14=1 2=1 3=2 4=1 5=1 6=576 7=64
+PReLU prelu_19 1 1 9 10 0=64
+Convolution conv_3 1 1 10 11 0=128 1=1 11=1 12=1 13=1 14=0 2=1 3=1 4=0 5=1 6=8192
+PReLU prelu_20 1 1 11 12 0=128
+ConvolutionDepthWise convdw_46 1 1 12 13 0=128 1=3 11=3 12=1 13=1 14=1 2=1 3=1 4=1 5=1 6=1152 7=128
+PReLU prelu_21 1 1 13 14 0=128
+Convolution conv_4 1 1 14 15 0=128 1=1 11=1 12=1 13=1 14=0 2=1 3=1 4=0 5=1 6=16384
+PReLU prelu_22 1 1 15 16 0=128
+ConvolutionDepthWise convdw_47 1 1 16 17 0=128 1=3 11=3 12=1 13=2 14=1 2=1 3=2 4=1 5=1 6=1152 7=128
+PReLU prelu_23 1 1 17 18 0=128
+Convolution conv_5 1 1 18 19 0=256 1=1 11=1 12=1 13=1 14=0 2=1 3=1 4=0 5=1 6=32768
+PReLU prelu_24 1 1 19 20 0=256
+ConvolutionDepthWise convdw_48 1 1 20 21 0=256 1=3 11=3 12=1 13=1 14=1 2=1 3=1 4=1 5=1 6=2304 7=256
+PReLU prelu_25 1 1 21 22 0=256
+Convolution conv_6 1 1 22 23 0=256 1=1 11=1 12=1 13=1 14=0 2=1 3=1 4=0 5=1 6=65536
+PReLU prelu_26 1 1 23 24 0=256
+ConvolutionDepthWise convdw_49 1 1 24 25 0=256 1=3 11=3 12=1 13=2 14=1 2=1 3=2 4=1 5=1 6=2304 7=256
+PReLU prelu_27 1 1 25 26 0=256
+Convolution conv_7 1 1 26 27 0=512 1=1 11=1 12=1 13=1 14=0 2=1 3=1 4=0 5=1 6=131072
+PReLU prelu_28 1 1 27 28 0=512
+ConvolutionDepthWise convdw_50 1 1 28 29 0=512 1=3 11=3 12=1 13=1 14=1 2=1 3=1 4=1 5=1 6=4608 7=512
+PReLU prelu_29 1 1 29 30 0=512
+Convolution conv_8 1 1 30 31 0=512 1=1 11=1 12=1 13=1 14=0 2=1 3=1 4=0 5=1 6=262144
+PReLU prelu_30 1 1 31 32 0=512
+ConvolutionDepthWise convdw_51 1 1 32 33 0=512 1=3 11=3 12=1 13=1 14=1 2=1 3=1 4=1 5=1 6=4608 7=512
+PReLU prelu_31 1 1 33 34 0=512
+Convolution conv_9 1 1 34 35 0=512 1=1 11=1 12=1 13=1 14=0 2=1 3=1 4=0 5=1 6=262144
+PReLU prelu_32 1 1 35 36 0=512
+ConvolutionDepthWise convdw_52 1 1 36 37 0=512 1=3 11=3 12=1 13=1 14=1 2=1 3=1 4=1 5=1 6=4608 7=512
+PReLU prelu_33 1 1 37 38 0=512
+Convolution conv_10 1 1 38 39 0=512 1=1 11=1 12=1 13=1 14=0 2=1 3=1 4=0 5=1 6=262144
+PReLU prelu_34 1 1 39 40 0=512
+ConvolutionDepthWise convdw_53 1 1 40 41 0=512 1=3 11=3 12=1 13=1 14=1 2=1 3=1 4=1 5=1 6=4608 7=512
+PReLU prelu_35 1 1 41 42 0=512
+Convolution conv_11 1 1 42 43 0=512 1=1 11=1 12=1 13=1 14=0 2=1 3=1 4=0 5=1 6=262144
+PReLU prelu_36 1 1 43 44 0=512
+ConvolutionDepthWise convdw_54 1 1 44 45 0=512 1=3 11=3 12=1 13=1 14=1 2=1 3=1 4=1 5=1 6=4608 7=512
+PReLU prelu_37 1 1 45 46 0=512
+Convolution conv_12 1 1 46 47 0=512 1=1 11=1 12=1 13=1 14=0 2=1 3=1 4=0 5=1 6=262144
+PReLU prelu_38 1 1 47 48 0=512
+ConvolutionDepthWise convdw_55 1 1 48 49 0=512 1=3 11=3 12=1 13=2 14=1 2=1 3=2 4=1 5=1 6=4608 7=512
+PReLU prelu_39 1 1 49 50 0=512
+Convolution conv_13 1 1 50 51 0=1024 1=1 11=1 12=1 13=1 14=0 2=1 3=1 4=0 5=1 6=524288
+PReLU prelu_40 1 1 51 52 0=1024
+ConvolutionDepthWise convdw_56 1 1 52 53 0=1024 1=3 11=3 12=1 13=1 14=1 2=1 3=1 4=1 5=1 6=9216 7=1024
+PReLU prelu_41 1 1 53 54 0=1024
+Convolution conv_14 1 1 54 55 0=1024 1=1 11=1 12=1 13=1 14=0 2=1 3=1 4=0 5=1 6=1048576
+PReLU prelu_42 1 1 55 56 0=1024
+BatchNorm bn_0 1 1 56 57 0=1024 1=2.000000e-5
+Flatten flatten_43 1 1 57 58
+InnerProduct linear_15 1 1 58 embedding 0=128 1=1 2=6422528
