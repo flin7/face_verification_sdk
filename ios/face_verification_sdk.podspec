@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name = 'face_verification_sdk'
-  s.version = '0.1.0'
+  s.version = '0.1.2'
   s.summary = 'On-device face verification for Flutter.'
   s.homepage = 'https://github.com/Tencent/ncnn'
   s.license = { :type => 'See THIRD_PARTY.md' }

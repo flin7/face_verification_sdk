@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# Model parameters are verified byte-for-byte against the bundled SHA-256 manifest.
+assets/models/*.param text eol=lf
+tool/benchmark/fixtures/frame.* binary

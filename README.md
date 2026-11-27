@@ -57,6 +57,10 @@ try {
 
 `rotation` 表示解码后的缓冲区转成正立画面所需的顺时针角度。JPEG 自带的 EXIF 方向在解码时先处理。`mirrored` 表示正立后还需水平翻转。请以未叠加预览变换的实际帧为准。眼睛的左右以画面中人的左右为准。SDK 支持有行填充的 BGRA8888、三平面 YUV420、NV21、NV12 和单平面 JPEG。低质量、多人和证据不足会通过会话事件反馈。忙时或限流时，`submitFrame` 返回 `false`，可继续送下一帧。
 
+参考照采用白色背景合成透明 PNG，16 位 PNG 先取各通道的高八位。需要显示参考照时，调用 `startSession(bytes, config, includeReferencePreview: true)`，用 `Image.memory(session.referencePreviewPng!)` 显示同一份推理输入生成的无损 PNG。预览编码在工作 isolate 内执行，默认关闭。
+
+单帧基准的输入、历史实现和 Windows x64 推理库随源码包提供。运行方法见[性能基准说明](tool/benchmark/README.md)。
+
 ## 运行示例
 
 从 `example` 目录运行。示例通过相册选择参考照，并在通过时显示来自图像流的 JPEG。

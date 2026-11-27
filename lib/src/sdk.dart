@@ -75,8 +75,9 @@ final class FaceVerificationSdk {
 
   Future<FaceVerificationSession> startSession(
     Uint8List referenceImageBytes,
-    VerificationConfig config,
-  ) async {
+    VerificationConfig config, {
+    bool includeReferencePreview = false,
+  }) async {
     if (_disposed || _starting || _active != null) {
       throw StateError('The SDK is closed or already has an active session.');
     }
@@ -89,17 +90,23 @@ final class FaceVerificationSdk {
     }
     _starting = true;
     try {
-      await _worker.call('begin', (
-        TransferableTypedData.fromList([referenceImageBytes]),
-        config,
-      ));
+      final preview =
+          await _worker.call('begin', (
+                TransferableTypedData.fromList([referenceImageBytes]),
+                config,
+                includeReferencePreview,
+              ))
+              as TransferableTypedData?;
       if (_disposed)
         throw StateError('The SDK was disposed during session creation.');
-      final session = FaceVerificationSession._(_worker, config.timeout, (
-        completed,
-      ) {
-        if (identical(_active, completed)) _active = null;
-      });
+      final session = FaceVerificationSession._(
+        _worker,
+        config.timeout,
+        preview?.materialize().asUint8List(),
+        (completed) {
+          if (identical(_active, completed)) _active = null;
+        },
+      );
       _active = session;
       return session;
     } finally {
@@ -116,7 +123,12 @@ final class FaceVerificationSdk {
 }
 
 final class FaceVerificationSession {
-  FaceVerificationSession._(this._worker, Duration timeout, this._onEnd) {
+  FaceVerificationSession._(
+    this._worker,
+    Duration timeout,
+    this.referencePreviewPng,
+    this._onEnd,
+  ) {
     _timer = Timer(
       timeout,
       () => _end(
@@ -128,6 +140,9 @@ final class FaceVerificationSession {
   }
 
   final _Worker _worker;
+
+  /// Lossless preview of the exact RGB input, when requested at session start.
+  final Uint8List? referencePreviewPng;
   final void Function(FaceVerificationSession) _onEnd;
   final _events = StreamController<VerificationEvent>.broadcast();
   final _result = Completer<VerificationResult>();
@@ -349,12 +364,10 @@ void _serve(SendPort reply) {
               model.materialize().asUint8List(),
           ]);
         case 'begin':
-          final (photo, config) =
-              data as (TransferableTypedData, VerificationConfig);
-          final observed = engine!.analyze(
-            decodeReference(photo.materialize().asUint8List()),
-            reference: true,
-          );
+          final (photo, config, includePreview) =
+              data as (TransferableTypedData, VerificationConfig, bool);
+          final reference = decodeReference(photo.materialize().asUint8List());
+          final observed = engine!.analyze(reference, reference: true);
           switch (observed.status) {
             case FrameStatus.noFace:
               throw const SdkException(
@@ -372,6 +385,11 @@ void _serve(SendPort reply) {
                 'Reference face is too small, clipped, or unclear.',
               );
             case FrameStatus.accepted:
+              if (includePreview) {
+                response = TransferableTypedData.fromList([
+                  encodeReferencePreview(reference),
+                ]);
+              }
               window = DecisionWindow(config, observed.embedding!);
           }
         case 'frame':

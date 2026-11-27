@@ -7,6 +7,48 @@ import 'types.dart';
 
 const maximumPixels = 16 * 1024 * 1024;
 
+img.Image _uprightRgb8(img.Image decoded) {
+  final orientation = decoded.exif.imageIfd.orientation;
+  final upright = orientation == null || orientation == 1
+      ? decoded
+      : img.bakeOrientation(decoded);
+  if (upright.format == img.Format.uint8 &&
+      upright.numChannels == 3 &&
+      !upright.hasPalette) {
+    return upright;
+  }
+  if (upright.hasAlpha) {
+    final rgb = img.Image(width: upright.width, height: upright.height);
+    final bytes = rgb.toUint8List();
+    final grayscale = upright.numChannels == 2;
+    // PNG palette entries carry 8-bit colors even when indices use fewer bits.
+    final shift = !upright.hasPalette && upright.format == img.Format.uint16
+        ? 8
+        : 0;
+    var offset = 0;
+    for (final p in upright) {
+      final alpha = p[grayscale ? 1 : 3].toInt() >> shift;
+      for (var c = 0; c < 3; c++) {
+        final color = p[grayscale ? 0 : c].toInt() >> shift;
+        bytes[offset++] = (color * alpha + 255 * (255 - alpha) + 127) ~/ 255;
+      }
+    }
+    return rgb;
+  }
+  return upright.convert(format: img.Format.uint8, numChannels: 3);
+}
+
+// Discard source color profiles and metadata before the UI decodes the preview.
+Uint8List encodeReferencePreview(img.Image rgb) => img.encodePng(
+  img.Image.fromBytes(
+    width: rgb.width,
+    height: rgb.height,
+    bytes: rgb.toUint8List().buffer,
+    numChannels: 3,
+  ),
+  level: 1,
+);
+
 img.Image decodeReference(Uint8List input) {
   if (input.isEmpty || input.length > 24 * 1024 * 1024) {
     throw const SdkException(
@@ -30,7 +72,7 @@ img.Image decodeReference(Uint8List input) {
     final decoded = decoder!.decodeFrame(0);
     if (decoded == null)
       throw const FormatException('Cannot decode reference.');
-    return img.bakeOrientation(decoded).convert(numChannels: 3);
+    return _uprightRgb8(decoded);
   } catch (_) {
     throw const SdkException(
       SdkErrorCode.invalidReference,
@@ -108,9 +150,7 @@ img.Image cameraRgb(CameraFrame frame) {
       if (info == null || info.width * info.height > maximumPixels) {
         throw const FormatException();
       }
-      var decoded = img
-          .bakeOrientation(decoder.decodeFrame(0)!)
-          .convert(numChannels: 3);
+      var decoded = _uprightRgb8(decoder.decodeFrame(0)!);
       decoded.exif.clear();
       if (frame.rotation != 0) {
         decoded = img.copyRotate(decoded, angle: frame.rotation);
@@ -128,53 +168,82 @@ img.Image cameraRgb(CameraFrame frame) {
   final rotated = frame.rotation == 90 || frame.rotation == 270;
   final outWidth = rotated ? h : w;
   final outHeight = rotated ? w : h;
-  final rgb = Uint8List(outWidth * outHeight * 3);
-  final p0 = frame.planes[0];
-  final p1 = frame.planes.length >= 2 ? frame.planes[1] : p0;
-  final p2 = frame.planes.length == 3 ? frame.planes[2] : p1;
-  final packedChroma = frame.planes.length == 1;
-  final isNv21 = frame.format == FrameFormat.nv21;
-  final yuv420 = frame.format == FrameFormat.yuv420;
-
-  for (var y = 0; y < h; y++) {
-    for (var x = 0; x < w; x++) {
-      final (rx, ry) = switch (frame.rotation) {
-        90 => (h - 1 - y, x),
-        180 => (w - 1 - x, h - 1 - y),
-        270 => (y, w - 1 - x),
-        _ => (x, y),
-      };
-      final offset =
-          (ry * outWidth + (frame.mirrored ? outWidth - 1 - rx : rx)) * 3;
-      final yIndex = y * p0.rowStride + x * p0.pixelStride;
-      if (frame.format == FrameFormat.bgra8888) {
-        rgb[offset] = p0.bytes[yIndex + 2];
-        rgb[offset + 1] = p0.bytes[yIndex + 1];
-        rgb[offset + 2] = p0.bytes[yIndex];
-        continue;
+  final output = img.Image(width: outWidth, height: outHeight, numChannels: 3);
+  final rgb = output.toUint8List();
+  final lastColumn = (outWidth - 1) * 3;
+  final firstX = frame.mirrored ? lastColumn : 0;
+  final lastX = lastColumn - firstX;
+  final right = frame.mirrored ? -3 : 3;
+  final down = outWidth * 3;
+  final lastRow = (outHeight - 1) * down;
+  // Destination offset for source (0, 0), then the steps for source x and y.
+  final (origin, stepX, stepY) = switch (frame.rotation) {
+    90 => (lastX, down, -right),
+    180 => (lastRow + lastX, -right, -down),
+    270 => (lastRow + firstX, -down, right),
+    _ => (firstX, right, down),
+  };
+  final first = frame.planes.first;
+  final input = first.bytes;
+  if (frame.format == FrameFormat.bgra8888) {
+    for (var y = 0; y < h; y++) {
+      var src = y * first.rowStride;
+      var dst = origin + y * stepY;
+      for (var x = 0; x < w; x++) {
+        rgb[dst] = input[src + 2];
+        rgb[dst + 1] = input[src + 1];
+        rgb[dst + 2] = input[src];
+        src += first.pixelStride;
+        dst += stepX;
       }
-      final cx = x ~/ 2;
-      final cy = y ~/ 2;
-      final chroma =
-          cy * p1.rowStride +
-          (packedChroma ? h * p0.rowStride + 2 * cx : cx * p1.pixelStride);
-      final u = p1.bytes[chroma + (isNv21 ? 1 : 0)] - 128;
-      final v =
-          (yuv420
-              ? p2.bytes[cy * p2.rowStride + cx * p2.pixelStride]
-              : p1.bytes[chroma + (isNv21 ? 0 : 1)]) -
-          128;
-      final luma = 298 * (p0.bytes[yIndex] - 16).clamp(0, 255);
-      rgb[offset] = ((luma + 409 * v + 128) >> 8).clamp(0, 255);
-      rgb[offset + 1] = ((luma - 100 * u - 208 * v + 128) >> 8).clamp(0, 255);
-      rgb[offset + 2] = ((luma + 516 * u + 128) >> 8).clamp(0, 255);
+    }
+    return output;
+  }
+
+  final packed = frame.planes.length == 1;
+  final planar = frame.format == FrameFormat.yuv420;
+  final vu = frame.format == FrameFormat.nv21;
+  final uPlane = packed ? first : frame.planes[1];
+  final vPlane = planar ? frame.planes[2] : uPlane;
+  final chromaStart = packed ? h * first.rowStride : 0;
+  final uStart = chromaStart + (vu ? 1 : 0);
+  final vStart = chromaStart + (planar || vu ? 0 : 1);
+  final uStep = packed ? 2 : uPlane.pixelStride;
+  final vStep = packed ? 2 : vPlane.pixelStride;
+  for (var y = 0; y < h; y++) {
+    var src = y * first.rowStride;
+    var dst = origin + y * stepY;
+    var ui = uStart + (y ~/ 2) * uPlane.rowStride;
+    var vi = vStart + (y ~/ 2) * vPlane.rowStride;
+    for (var x = 0; x < w; x += 2) {
+      final u = uPlane.bytes[ui] - 128;
+      final v = vPlane.bytes[vi] - 128;
+      final red = 409 * v + 128;
+      final green = 128 - 100 * u - 208 * v;
+      final blue = 516 * u + 128;
+      _writeRgb(rgb, dst, input[src], red, green, blue);
+      if (x + 1 < w) {
+        _writeRgb(
+          rgb,
+          dst + stepX,
+          input[src + first.pixelStride],
+          red,
+          green,
+          blue,
+        );
+      }
+      src += 2 * first.pixelStride;
+      dst += 2 * stepX;
+      ui += uStep;
+      vi += vStep;
     }
   }
-  return img.Image.fromBytes(
-    width: outWidth,
-    height: outHeight,
-    bytes: rgb.buffer,
-    numChannels: 3,
-    order: img.ChannelOrder.rgb,
-  );
+  return output;
+}
+
+void _writeRgb(Uint8List rgb, int dst, int y, int red, int green, int blue) {
+  final luma = 298 * (y - 16).clamp(0, 255);
+  rgb[dst] = ((luma + red) >> 8).clamp(0, 255);
+  rgb[dst + 1] = ((luma + green) >> 8).clamp(0, 255);
+  rgb[dst + 2] = ((luma + blue) >> 8).clamp(0, 255);
 }

@@ -1,6 +1,6 @@
 name: face_verification_sdk
 description: Offline 1 to 1 face verification, RGB presentation attack detection and eye state detection.
-version: 0.1.0
+version: 0.1.2
 publish_to: none
 environment:
   sdk: '>=3.9.0 <4.0.0'

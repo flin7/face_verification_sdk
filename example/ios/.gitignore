@@ -8,12 +8,8 @@
 .sconsign.dblite
 .tags*
 **/.vagrant/
-**/DerivedData/
 Icon?
-**/Pods/
-**/.symlinks/
 profile
-xcuserdata
 **/.generated/
 Flutter/App.framework
 Flutter/Flutter.framework

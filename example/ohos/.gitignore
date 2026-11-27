@@ -1,14 +1,8 @@
-/node_modules
-/oh_modules
-/local.properties
-/.idea
-**/build
-/.hvigor
-.cxx
+node_modules/
 /.clangd
 /.clang-format
 /.clang-tidy
-**/.test
+.test/
 **/BuildProfile.ets
 **/oh-package-lock.json5
 /package.json

@@ -1,28 +1,51 @@
-# Flutter and pub
+# The application and the benchmark each keep their own pubspec.lock.
 /pubspec.lock
+
+# Flutter and pub
 pubspec_overrides.yaml
 .dart_tool/
-.flutter-plugins*
+.flutter-plugins
+.flutter-plugins-dependencies
 .pub-cache/
 .pub/
 build/
 coverage/
+**/doc/api/
+.widget_preview/
+flutter_*.log
 
-# Android and native build caches
+# Gradle, Kotlin and CMake
 .gradle/
+.kotlin/
 .cxx/
 .externalNativeBuild/
 local.properties
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+cmake-build-*/
+compile_commands.json
+
+# Xcode and CocoaPods
+DerivedData/
+Pods/
+.symlinks/
+xcuserdata/
+*.xcresult/
+*.xcarchive/
+*.dSYM/
 
 # HarmonyOS SDK and example
 .hvigor/
 oh_modules/
 /ohos/oh-package-lock.json5
+/ohos/.sign/
 
 # Local editor files and Python tooling
 .idea/
 *.iml
 .DS_Store
+Thumbs.db
 __pycache__/
 *.pyc
 .venv/

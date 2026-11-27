@@ -35,6 +35,7 @@ class _VerificationDemoState extends State<VerificationDemo>
   FaceVerificationSession? _session;
   VerificationEvent? _event;
   VerificationResult? _result;
+  Uint8List? _referencePreview;
   String? _error;
   bool _running = false;
   bool _interrupted = false;
@@ -72,6 +73,7 @@ class _VerificationDemoState extends State<VerificationDemo>
       _interrupted = false;
       _event = null;
       _result = null;
+      _referencePreview = null;
       _error = null;
     });
 
@@ -122,9 +124,11 @@ class _VerificationDemoState extends State<VerificationDemo>
           eyeClosedRatio: 0.15,
           eyeOpenRatio: 0.21,
         ),
+        includeReferencePreview: true,
       );
       _session = session;
       if (!mounted || _interrupted) return;
+      setState(() => _referencePreview = session!.referencePreviewPng);
       events = session.events.listen((event) {
         if (mounted) setState(() => _event = event);
       });
@@ -210,6 +214,11 @@ class _VerificationDemoState extends State<VerificationDemo>
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
+            if (_referencePreview case final preview?)
+              ListTile(
+                leading: Image.memory(preview, width: 56, fit: BoxFit.contain),
+                title: const Text('核验使用的参考照'),
+              ),
             if (_running && camera?.value.isInitialized == true)
               ClipRRect(
                 borderRadius: BorderRadius.circular(10),
